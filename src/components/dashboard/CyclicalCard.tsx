@@ -35,6 +35,7 @@ function CandTable({ rows, note }: { rows: CyclicalCandidate[]; note?: boolean }
             <tr key={c.code}>
               <td>
                 <b>{c.name}</b> <span className="label-sm ink-muted">{c.code}</span>
+                {note && c.value_type && <div className="label-sm" style={{ marginTop: 2 }}>유형: <b>{c.value_type}</b>{c.type_reason ? ` — ${c.type_reason}` : ""}</div>}
                 {note && <div className="label-sm ink-muted">{c.watch_note} · {c.tier}</div>}
                 {note && c.report_line && <div className="label-sm" style={{ marginTop: 2 }}><b>{c.report_line}</b></div>}
               </td>

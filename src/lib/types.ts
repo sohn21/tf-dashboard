@@ -858,6 +858,8 @@ export interface CyclicalCandidate {
   watch_note?: string | null;
   report_line?: string | null; // 2026-11-14: 리포트 판단·목표가 한 줄(cycleVI watchlist.json report, 표시 전용)
   to_sell_start_pct?: number | null;
+  value_type?: string | null; // 2026-12-02: 가치주 유형(자산/수익/시클리컬/미판정, 사람이 정함)
+  type_reason?: string | null;
   insider_level?: string | null;
   insider_text?: string | null;
 }

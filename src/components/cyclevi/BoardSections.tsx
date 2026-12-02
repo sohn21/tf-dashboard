@@ -160,7 +160,7 @@ export function CandidatesTabs({ rows }: { rows: CycleviRow[] }) {
             {list.length === 0 && <tr><td colSpan={18} className="ink-muted">해당 종목 없음</td></tr>}
             {list.map((r) => (
               <tr key={String(r.code)}>
-                <td><b>{String(r.name)}{r.watch ? " ★" : ""}</b> <span className="label-sm ink-muted">{String(r.code)}</span></td>
+                <td><b>{String(r.name)}{r.watch ? " ★" : ""}</b> <span className="label-sm ink-muted">{String(r.code)}</span>{r.value_type ? <div className="label-sm">[{String(r.value_type)}]</div> : null}</td>
                 <td className="label-sm">{String(r.industry)}</td>
                 <td className="label-sm ink-muted">{String(r.market ?? "")}</td>
                 <td className="tabular" style={{ textAlign: "right" }}>{n0(r.mcap_eok)}</td>
@@ -177,7 +177,7 @@ export function CandidatesTabs({ rows }: { rows: CycleviRow[] }) {
                 <td className="label-sm delta-warning" style={{ whiteSpace: "normal", minWidth: 120 }}>{String(r.red_flags ?? "")}</td>
                 <td className={`label-sm ${INS_CLS[String(r.insider_level)] ?? "ink-muted"}`}><b>{String(r.insider_level ?? "—")}</b></td>
                 <td className="label-sm ink-muted" style={{ whiteSpace: "normal", minWidth: 200 }}>{String(r.insider_text ?? "")}</td>
-                <td className="label-sm ink-muted" style={{ whiteSpace: "normal", minWidth: 220 }}>{[r.report_line, r.watch_note].filter(Boolean).join(" / ")}</td>
+                <td className="label-sm ink-muted" style={{ whiteSpace: "normal", minWidth: 220 }}>{[r.value_type && r.type_reason ? `유형: ${r.value_type} — ${r.type_reason}` : "", r.report_line, r.watch_note].filter(Boolean).join(" / ")}</td>
               </tr>
             ))}
           </tbody>
