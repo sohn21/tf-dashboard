@@ -62,6 +62,71 @@ function CandTable({ rows, note }: { rows: CyclicalCandidate[]; note?: boolean }
 
 const LEVEL_CLS: Record<string, string> = { "매도 검토": "delta-critical", 주의: "delta-warning", "매수 검토": "delta-good" };
 
+const SELL_STATE: Record<string, [string, string]> = {
+  hit: ["도달", "delta-critical"],
+  near: ["근접", "delta-warning"],
+  ok: ["평상", "delta-good"],
+  na: ["—", "ink-muted"],
+};
+const SELL_OVERALL: Record<string, string> = { "매도 검토": "delta-critical", 주의: "delta-warning", 유지: "delta-good" };
+
+// 2026-12-04: 관심 종목 매도 상황 — 신호가 없어도 매도 조건(README §14-4)별 현재 위치를 항상 표시. 매매 지시 아님.
+export function SellStatus({ review }: { review?: CyclicalReview | null }) {
+  const st = review?.status;
+  if (!st || st.length === 0) return null;
+  const rules = st[0].checks.map((c) => c.rule);
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ fontSize: 13, marginBottom: 4 }}>
+        <b>관심 종목 매도 상황</b>{" "}
+        <span className="label-sm ink-muted">
+          ({review?.asof} · 도달=매도 검토, 근접=주의 · &quot;더 좋은 종목&quot;·&quot;지금 처음 알았다면 살까&quot;는 사람이 판단 · 매매 지시 아님)
+        </span>
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table className="label-sm" style={{ borderCollapse: "collapse", width: "100%" }}>
+          <thead>
+            <tr className="ink-muted">
+              <th style={{ textAlign: "left", padding: "3px 6px" }}>종목</th>
+              <th style={{ textAlign: "left", padding: "3px 6px" }}>종합</th>
+              {rules.map((r) => (
+                <th key={r} style={{ textAlign: "left", padding: "3px 6px" }}>{r}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {st.map((s) => (
+              <tr key={s.code} style={{ borderTop: "1px dashed var(--gridline)" }}>
+                <td style={{ padding: "3px 6px", verticalAlign: "top", whiteSpace: "nowrap" }}>
+                  <b>{s.name}</b>
+                  {s.held_shares ? (
+                    <div className="ink-muted" style={{ fontSize: 10.5 }}>
+                      연습계좌 {num(s.held_shares)}주
+                      {s.pnl_pct != null ? ` (${s.pnl_pct > 0 ? "+" : ""}${s.pnl_pct.toFixed(1)}%)` : ""}
+                    </div>
+                  ) : null}
+                </td>
+                <td style={{ padding: "3px 6px", verticalAlign: "top", whiteSpace: "nowrap" }}>
+                  <b className={SELL_OVERALL[s.overall] ?? "ink-muted"}>{s.overall}</b>
+                </td>
+                {s.checks.map((c) => {
+                  const [lab, cls] = SELL_STATE[c.state] ?? ["?", "ink-muted"];
+                  return (
+                    <td key={c.rule} style={{ padding: "3px 6px", verticalAlign: "top" }}>
+                      <b className={cls}>{lab}</b>
+                      <div className="ink-muted" style={{ fontSize: 10.5, lineHeight: 1.35 }}>{c.text}</div>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 // 2026-11-17: 관심 종목 검토 신호 — cycleVI scripts/review_signals.py(아침 크론). 리포트를 다시 볼 이유, 매매 지시 아님.
 export function ReviewSignals({ review }: { review?: CyclicalReview | null }) {
   if (!review) return null;
@@ -189,6 +254,7 @@ export function CyclicalCard({ data }: { data?: Cyclical | null }) {
         업종이 불황 바닥을 지나 회복 초입인지, 적자 뒤 흑자로 돌아선 회사가 어디인지 · 국면 ②수량↑ = 출하가 먼저 늘기 시작 · 표시 전용
       </div>
       <MacroPhase m={data.macro} />
+      <SellStatus review={data.review} />
       <ReviewSignals review={data.review} />
       <PaperAccount p={data.paper} />
       <div style={{ overflowX: "auto" }}>

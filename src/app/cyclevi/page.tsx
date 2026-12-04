@@ -2,7 +2,7 @@ import Link from "next/link";
 import { mockData } from "@/lib/mockData";
 import { getCycleviBoard, getDashboardData } from "@/lib/kv";
 import { Card } from "@/components/dashboard/Card";
-import { MacroPhase, PaperAccount, ReviewSignals } from "@/components/dashboard/CyclicalCard";
+import { MacroPhase, PaperAccount, ReviewSignals, SellStatus } from "@/components/dashboard/CyclicalCard";
 import { CandidatesTabs, IndicatorPanel, IndustriesFull, MacroChart, QuarterGrid } from "@/components/cyclevi/BoardSections";
 
 // 2026-11-17: cycleVI(타짱 방식 한국 시클리컬 가치투자) 전용 페이지. 메인·브리핑엔 전체 경기 국면만 남기고 나머지를 여기로.
@@ -31,6 +31,7 @@ export default async function CycleVI() {
       </Card>
 
       <Card title="관심 종목 검토 신호">
+        <SellStatus review={c?.review} />
         <ReviewSignals review={c?.review} />
       </Card>
 

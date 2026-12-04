@@ -945,9 +945,28 @@ export interface CyclicalReviewRow {
   new?: boolean;
 }
 
+// 2026-12-04: 종목별 매도 상황표 — 매도 조건(README §14-4)별 현재 위치. 표시 전용.
+export interface CyclicalSellCheck {
+  rule: string;
+  state: "hit" | "near" | "ok" | "na" | string;
+  text: string;
+}
+
+export interface CyclicalSellStatus {
+  code: string;
+  name: string;
+  type?: string | null;
+  overall: "매도 검토" | "주의" | "유지" | string;
+  held_shares?: number | null;
+  pnl_pct?: number | null;
+  report_date?: string | null;
+  checks: CyclicalSellCheck[];
+}
+
 export interface CyclicalReview {
   asof: string | null;
   rows: CyclicalReviewRow[];
+  status?: CyclicalSellStatus[];
 }
 
 // 2026-11-12: 보유 종목 동시 갭 하락 스트레스(표시 전용). 이전 KV blob엔 없음.
