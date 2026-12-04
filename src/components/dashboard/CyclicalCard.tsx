@@ -21,6 +21,7 @@ function CandTable({ rows, note }: { rows: CyclicalCandidate[]; note?: boolean }
           <tr>
             <th>종목</th>
             <th>업종</th>
+            <th>패턴(10년)</th>
             <th style={{ textAlign: "right" }}>시총(억)</th>
             <th style={{ textAlign: "right" }}>부채(억)</th>
             <th style={{ textAlign: "right" }}>최근 4분기 영업이익</th>
@@ -40,6 +41,10 @@ function CandTable({ rows, note }: { rows: CyclicalCandidate[]; note?: boolean }
                 {note && c.report_line && <div className="label-sm" style={{ marginTop: 2 }}><b>{c.report_line}</b></div>}
               </td>
               <td className="label-sm">{c.industry}</td>
+              <td className="label-sm" style={{ whiteSpace: "normal" }}>
+                <b className={PAT_CLS[c.pattern ?? ""] ?? "ink-muted"}>{c.pattern ?? "—"}</b>
+                {c.pattern && <div className="ink-muted">{patSub(c)}</div>}
+              </td>
               <td className="tabular" style={{ textAlign: "right" }}>{num(c.mcap_eok)}</td>
               <td className="tabular" style={{ textAlign: "right" }}>{num(c.debt_eok)}</td>
               <td className="tabular label-sm" style={{ textAlign: "right" }}>{c.q_op_recent ?? "—"}</td>
@@ -58,6 +63,17 @@ function CandTable({ rows, note }: { rows: CyclicalCandidate[]; note?: boolean }
       </table>
     </div>
   );
+}
+
+// 2026-12-04: 10년 수익 패턴(사이클형이 책의 대상, 계절형은 "전환 조짐" 착시 주의)
+const PAT_CLS: Record<string, string> = { 사이클형: "delta-good", 계절형: "delta-warning", 하락형: "delta-critical", "만성 적자": "delta-critical", "일회성 급등": "delta-warning" };
+function patSub(c: CyclicalCandidate): string {
+  const s: string[] = [];
+  if (c.loss_years_10y != null) s.push(`적자 ${c.loss_years_10y}/${c.y10_years}년`);
+  if (c.pattern === "계절형" && c.q4_only_loss != null) s.push(`4Q만 적자 ${c.q4_only_loss}해`);
+  if (c.comove != null) s.push(`동조 ${Math.round(c.comove * 100)}%`);
+  if (c.contrib != null && c.fixed_ratio != null) s.push(`공헌이익률 ${Math.round(c.contrib * 100)}%·고정비 ${Math.round(c.fixed_ratio * 100)}%`);
+  return s.join(" · ");
 }
 
 const LEVEL_CLS: Record<string, string> = { "매도 검토": "delta-critical", 주의: "delta-warning", "매수 검토": "delta-good" };

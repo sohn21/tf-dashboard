@@ -126,6 +126,9 @@ export function IndicatorPanel({ b }: { b: CycleviBoard }) {
 }
 
 const TIERS = [["A 전환 조짐", "A 전환 조짐"], ["B 2년+ 연속 적자", "B 2년+ 적자"], ["C 적자 중", "C 적자 중"], ["watch", "관심 종목"], ["insider", "매집 신호"]] as const;
+// 2026-12-04: 10년 수익 패턴·레버리지(cycleVI cycle_profile.py)
+const PAT_CLS: Record<string, string> = { 사이클형: "delta-good", 계절형: "delta-warning", 하락형: "delta-critical", "만성 적자": "delta-critical", "일회성 급등": "delta-warning" };
+const pc = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : `${Math.round(Number(v) * 100)}%`);
 const INS_CLS: Record<string, string> = { 매집: "delta-good", 반대: "delta-critical", 엇갈림: "delta-warning" };
 
 export function CandidatesTabs({ rows }: { rows: CycleviRow[] }) {
@@ -150,19 +153,24 @@ export function CandidatesTabs({ rows }: { rows: CycleviRow[] }) {
       <div style={{ overflowX: "auto" }}>
         <table className="data-table">
           <thead><tr>
-            <th>종목</th><th>업종</th><th>시장</th><th style={{ textAlign: "right" }}>시총(억)</th><th style={{ textAlign: "right" }}>부채(억)</th>
+            <th>종목</th><th>업종</th><th>시장</th><th>패턴(10년)</th><th style={{ textAlign: "right" }}>10년 적자(년)</th><th style={{ textAlign: "right" }}>업종 동조율</th><th style={{ textAlign: "right" }}>고정비/매출</th><th style={{ textAlign: "right" }}>공헌이익률</th><th style={{ textAlign: "right" }}>시총(억)</th><th style={{ textAlign: "right" }}>부채(억)</th>
             <th style={{ textAlign: "right" }}>현금·단기금융(억)</th><th style={{ textAlign: "right" }}>하루 거래대금(백만)</th><th style={{ textAlign: "right" }}>연속 적자(년)</th>
             <th style={{ textAlign: "right" }}>최근 4분기 영업이익(억)</th><th style={{ textAlign: "right" }}>PSR</th><th style={{ textAlign: "right" }}>PSR 5년 위치</th>
             <th style={{ textAlign: "right" }}>매출/피크</th><th style={{ textAlign: "right" }}>피크 이익수익률, EV 기준(%)</th><th style={{ textAlign: "right" }}>PBR</th>
             <th>경고</th><th>매집 신호(12개월)</th><th>내역</th><th>관심 메모</th>
           </tr></thead>
           <tbody>
-            {list.length === 0 && <tr><td colSpan={18} className="ink-muted">해당 종목 없음</td></tr>}
+            {list.length === 0 && <tr><td colSpan={23} className="ink-muted">해당 종목 없음</td></tr>}
             {list.map((r) => (
               <tr key={String(r.code)}>
                 <td><b>{String(r.name)}{r.watch ? " ★" : ""}</b> <span className="label-sm ink-muted">{String(r.code)}</span>{r.value_type ? <div className="label-sm">[{String(r.value_type)}]</div> : null}</td>
                 <td className="label-sm">{String(r.industry)}</td>
                 <td className="label-sm ink-muted">{String(r.market ?? "")}</td>
+                <td className={`label-sm ${PAT_CLS[String(r.pattern ?? "")] ?? "ink-muted"}`}>{r.pattern ? String(r.pattern) + (r.pattern === "계절형" && r.q4_only_loss != null ? ` (4Q 적자 ${r.q4_only_loss}해)` : "") : "—"}</td>
+                <td className="tabular" style={{ textAlign: "right" }}>{r.loss_years_10y == null ? "—" : `${r.loss_years_10y}/${r.y10_years}`}</td>
+                <td className="tabular" style={{ textAlign: "right" }}>{pc(r.comove)}</td>
+                <td className="tabular" style={{ textAlign: "right" }}>{pc(r.fixed_ratio)}</td>
+                <td className="tabular" style={{ textAlign: "right" }}>{pc(r.contrib)}</td>
                 <td className="tabular" style={{ textAlign: "right" }}>{n0(r.mcap_eok)}</td>
                 <td className="tabular" style={{ textAlign: "right" }}>{n0(r.debt_eok)}</td>
                 <td className="tabular" style={{ textAlign: "right" }}>{n0(r.cash_eok)}</td>
