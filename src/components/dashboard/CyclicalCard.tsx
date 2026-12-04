@@ -1,6 +1,6 @@
 import { Card } from "./Card";
 import Link from "next/link";
-import type { Cyclical, CyclicalCandidate, CyclicalMacro, CyclicalPaper, CyclicalReview } from "@/lib/types";
+import type { Cyclical, CyclicalCandidate, CyclicalMacro, CyclicalPaper, CyclicalReview, CyclicalSellStatus } from "@/lib/types";
 
 // 2026-11-13: cycleVI(타짱 방식 한국 시클리컬 가치투자) 요약 — 월 1회 갱신, 표시 전용.
 // 계산은 cycleVI scripts/build_board.py, 내보내기는 tf_project export_public._cyclical_safe().
@@ -233,11 +233,47 @@ export function MacroPhase({ m }: { m?: CyclicalMacro | null }) {
 }
 
 // 2026-11-17: 메인·브리핑에는 전체 경기 국면 한 줄만 — 업종·후보·검토 신호·연습계좌는 /cyclevi 페이지로 분리(사용자 요청).
+// 2026-12-04: 메인·브리핑용 매도 상황 한 줄 요약 — 자세한 표는 /cyclevi (SellStatus)
+export function SellStatusLine({ review }: { review?: CyclicalReview | null }) {
+  const st = review?.status;
+  if (!st || st.length === 0) return null;
+  const why = (s: CyclicalSellStatus) =>
+    s.checks.filter((c) => c.state === "hit" || c.state === "near").map((c) => c.rule).join("·");
+  const groups: [string, string][] = [["매도 검토", "delta-critical"], ["주의", "delta-warning"], ["유지", "delta-good"]];
+  return (
+    <div className="label-sm" style={{ marginBottom: 6 }}>
+      <b>관심 종목 매도 상황</b> <span className="ink-muted">({review?.asof})</span>{" "}
+      {groups.map(([lv, cls], i) => {
+        const xs = st.filter((s) => s.overall === lv);
+        return (
+          <span key={lv}>
+            {i > 0 && <span className="ink-muted"> · </span>}
+            <b className={cls}>{lv}</b>{" "}
+            {xs.length === 0 ? (
+              <span className="ink-muted">없음</span>
+            ) : (
+              xs.map((s, j) => (
+                <span key={s.code}>
+                  {j > 0 && ", "}
+                  {s.name}
+                  {lv !== "유지" && why(s) ? <span className="ink-muted">({why(s)})</span> : null}
+                </span>
+              ))
+            )}
+          </span>
+        );
+      })}{" "}
+      <Link href="/cyclevi">자세히 →</Link>
+    </div>
+  );
+}
+
 export function CyclicalMacroCard({ data }: { data?: Cyclical | null }) {
   if (!data?.macro) return null;
   return (
     <Card title="전체 경기 국면 (한국, 통계청 순환변동치)">
       <MacroPhase m={data.macro} />
+      <SellStatusLine review={data.review} />
       <div className="label-sm">
         <Link href="/cyclevi">cycleVI 페이지 →</Link>{" "}
         <span className="ink-muted">업종 국면 · 후보 · 관심 종목 검토 신호 · 연습계좌</span>
