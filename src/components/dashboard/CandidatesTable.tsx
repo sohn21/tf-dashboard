@@ -13,6 +13,9 @@ const GLOBAL_GATE_DESC: Record<string, string> = {
   G0b: "G0b 브레스(50일선 위 종목 비율 < 임계값)",
 };
 
+// 2026-12-05: 200일선 2배(이격 +100%) 이상 과열 경고 — 로컬 dashboard.EXT200_WARN_PCT 와 같은 값, 표시 전용.
+const EXT200_WARN_PCT = 100;
+
 const fmtCap = (x: number | null) => (x == null ? "-" : `$${(x / 1e9).toLocaleString(undefined, { maximumFractionDigits: 1 })}B`);
 
 export function CandidatesTable({
@@ -132,6 +135,21 @@ export function CandidatesTable({
                       )}
                       {r.newHigh52w && <span className="delta-good"> 🔺</span>}
                       {r.rsLeading && <span className="delta-good" title="RS Leading — RS라인이 주가보다 먼저 신고가"> ⭐</span>}
+                      {r.extensionPct200sma != null && r.extensionPct200sma >= EXT200_WARN_PCT && (
+                        <span
+                          title={`200일선 대비 +${r.extensionPct200sma.toFixed(0)}% — 200일선 2배 이상(과열 경고, 표시 전용)`}
+                          style={{
+                            fontSize: 10,
+                            color: "#b4572e",
+                            border: "1px solid #b4572e",
+                            borderRadius: 3,
+                            padding: "0 4px",
+                            marginLeft: 3,
+                          }}
+                        >
+                          2배↑
+                        </span>
+                      )}
                     </td>
                     <td className="ink-secondary">{r.sector}</td>
                     <td className="ink-secondary">{r.industry}</td>

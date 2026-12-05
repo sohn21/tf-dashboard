@@ -270,6 +270,8 @@ export interface CandidateRow {
   // 추가되기 전에 쓰인 KV blob엔 없을 수 있음
   rsLeading?: boolean;
   high52w: number | null;
+  // 옵셔널(2026-12-05): 200일선 대비 이격(%). ≥100 이면 '2배↑' 과열 경고 배지(표시 전용)
+  extensionPct200sma?: number | null;
   // 옵셔널(2026-08-13, generatedAt 마이그레이션 패턴과 동일): 이 필드가 추가되기 전에 쓰인
   // KV blob엔 없을 수 있음. display-only 참고자료(게이트/스코어 미반영)
   overview?: CompanyOverview | null;
@@ -830,6 +832,36 @@ export interface DashboardData {
   anchorLedger?: AnchorLedger | null;
   liveVsBacktest?: LiveVsBacktest | null;
   cyclical?: Cyclical | null;
+  weeklyReview?: WeeklyReview | null;
+}
+
+// 2026-12-05: 주간 회고(3계좌 주간 손익·종목 기여·청산·진입·다음 일정, 표시 전용). 이전 KV blob엔 없음.
+export interface WeeklyContrib {
+  ticker: string;
+  pnl: number;
+  contribPct: number;
+}
+export interface WeeklyAccount {
+  name: string;
+  navStart: number;
+  navEnd: number;
+  weekPct: number | null;
+  monthPct: number | null;
+  totalPct: number | null;
+  cashPct: number | null;
+  nPositions: number;
+  contrib: WeeklyContrib[];
+}
+export interface WeeklyReview {
+  start: string;
+  end: string;
+  accounts: WeeklyAccount[];
+  bench: { name: string; weekPct: number | null }[];
+  exits: { account: string; ticker: string; date: string; reason: string; reasonLabel?: string; pnlPct: number; bigLoss: boolean }[];
+  entries: { account: string; ticker: string; date: string; entryPx: number }[];
+  upcoming: { date: string; kind: string; text: string }[];
+  nextEarnings: { ticker: string; accounts: string[]; date: string | null }[];
+  bigLossPct: number;
 }
 
 // 2026-11-13: cycleVI 시클리컬 요약(한국 가치투자, 월간·표시 전용). 이전 KV blob엔 없음.

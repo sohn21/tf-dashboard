@@ -28,6 +28,7 @@ import { LadderCard } from "@/components/dashboard/LadderCard";
 import { RatchetCard } from "@/components/dashboard/RatchetCard";
 import { MomentumJtCard } from "@/components/dashboard/MomentumJtCard";
 import { TermButton } from "@/components/briefing/TermTrigger";
+import { WeeklyReviewCard } from "@/components/dashboard/WeeklyReviewCard";
 
 // 친구쪽 전략실 브리핑 룩앤필을 우리 데이터로 재구현한 공개 리포트 라우트.
 // [[project_briefing_html_clone]] 2026-08-26 — 원본이 11개 섹션(01 시장상태 ~ 11 테마로테이션)
@@ -263,6 +264,12 @@ export default async function Briefing() {
         <h2 className="stitle">전체 경기 국면 (한국)</h2>
       </div>
       <CyclicalMacroCard data={data.cyclical} />
+
+      <div className="shead" style={{ marginTop: 36, borderTop: "1px dashed var(--border)", paddingTop: 20 }}>
+        <span className="snum">22</span>
+        <h2 className="stitle">주간 회고</h2>
+      </div>
+      <WeeklyReviewCard data={data.weeklyReview} />
     </div>
   );
 }
