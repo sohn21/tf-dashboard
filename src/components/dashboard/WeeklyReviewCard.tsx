@@ -102,6 +102,7 @@ export function WeeklyReviewCard({ data }: { data?: WeeklyReview | null }) {
                 <th>티커</th>
                 <th>사유</th>
                 <th style={{ textAlign: "right" }}>손익</th>
+                <th style={{ textAlign: "right" }}>손절선 → 밀림</th>
                 <th>점검</th>
               </tr>
             </thead>
@@ -115,6 +116,18 @@ export function WeeklyReviewCard({ data }: { data?: WeeklyReview | null }) {
                   </td>
                   <td className="ink-secondary">{e.reasonLabel ?? e.reason}</td>
                   <Pct v={e.pnlPct} />
+                  {e.slipPct == null || e.stopLinePct == null ? (
+                    <td className="ink-muted" style={{ textAlign: "right" }}>—</td>
+                  ) : (
+                    <td
+                      className={`tabular ${e.slipPct >= (data.slippage?.warnPctp ?? 2) ? "delta-critical" : ""}`}
+                      style={{ textAlign: "right" }}
+                    >
+                      {e.stopLinePct > 0 ? "+" : ""}
+                      {e.stopLinePct.toFixed(1)}% → {e.slipPct > 0 ? "+" : ""}
+                      {e.slipPct.toFixed(2)}%p
+                    </td>
+                  )}
                   <td className={e.bigLoss ? "delta-critical" : ""}>
                     {e.bigLoss ? `손절폭 초과(≤${data.bigLossPct.toFixed(0)}%)` : ""}
                   </td>
@@ -139,6 +152,48 @@ export function WeeklyReviewCard({ data }: { data?: WeeklyReview | null }) {
         )}
       </div>
 
+      {data.slippage && data.slippage.accounts.length > 0 && (
+        <>
+          <div style={sub}>손절 미끄러짐 (누적, 손절선보다 더 잃은 폭)</div>
+          <div style={{ overflowX: "auto" }}>
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>계좌</th>
+                  <th style={{ textAlign: "right" }}>손절 건수</th>
+                  <th style={{ textAlign: "right" }}>평균 밀림</th>
+                  <th style={{ textAlign: "right" }}>중앙값</th>
+                  <th style={{ textAlign: "right" }}>최대</th>
+                  <th style={{ textAlign: "right" }}>{data.slippage.warnPctp.toFixed(0)}%p 이상</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.slippage.accounts.map((a) => (
+                  <tr key={a.name}>
+                    <td className="ink-primary">{a.name === "전체" ? <b>{a.name}</b> : a.name}</td>
+                    <td className="tabular" style={{ textAlign: "right" }}>{a.n}</td>
+                    {[a.avgSlip, a.medSlip, a.maxSlip].map((v, i) => (
+                      <td key={i} className="tabular" style={{ textAlign: "right" }}>
+                        {v == null ? "—" : `${v.toFixed(2)}%p`}
+                      </td>
+                    ))}
+                    <td className="tabular" style={{ textAlign: "right" }}>{a.overWarn}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {data.slippage.worst.length > 0 && (
+            <div style={{ fontSize: 12, marginTop: 6 }}>
+              가장 많이 밀린 5건:{" "}
+              {data.slippage.worst
+                .map((x) => `${x.account} ${x.ticker} ${x.date.slice(5)} 선 ${x.linePct.toFixed(1)}% → ${x.pnlPct.toFixed(2)}% (+${x.slipPct.toFixed(2)}%p)`)
+                .join(" · ")}
+            </div>
+          )}
+        </>
+      )}
+
       <div style={sub}>다음 일정</div>
       {data.upcoming.length === 0 ? (
         <p className="ink-muted">2주 안 일정 없음</p>
@@ -158,7 +213,8 @@ export function WeeklyReviewCard({ data }: { data?: WeeklyReview | null }) {
       )}
       <div className="ink-muted" style={{ fontSize: 12, marginTop: 10, lineHeight: 1.6 }}>
         기여 = 주초 기준가(그 전 미국 종가, 주중 진입이면 진입가) 대비 이번 주 평가·청산 손익 ÷ 주초 NAV. 나머지(비용·추가매수
-        평단 차이)는 &quot;기타&quot;로 맞춤.
+        평단 차이)는 &quot;기타&quot;로 맞춤. 밀림 = 손절선 − 실제 청산 손익(종가 판정 + 갭). 손절선: core −7%(위험 레짐
+        진입은 −ATR×2.8), 래더 −8%(트림 뒤 +8%), 래칫 −7%에서 최고수익 따라 올라가는 락 사다리.
       </div>
     </Card>
   );

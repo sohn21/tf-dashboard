@@ -852,16 +852,25 @@ export interface WeeklyAccount {
   nPositions: number;
   contrib: WeeklyContrib[];
 }
+// 2026-12-05: 손절 미끄러짐(누적) — 손절선(진입가 대비 %) − 실제 청산 손익, %p. 양수 = 선보다 더 잃음.
+export interface WeeklySlippage {
+  accounts: { name: string; n: number; avgSlip: number | null; medSlip: number | null; maxSlip: number | null; overWarn: number }[];
+  warnPctp: number;
+  worst: { account: string; ticker: string; date: string; linePct: number; pnlPct: number; slipPct: number }[];
+}
+
 export interface WeeklyReview {
   start: string;
   end: string;
   accounts: WeeklyAccount[];
   bench: { name: string; weekPct: number | null }[];
-  exits: { account: string; ticker: string; date: string; reason: string; reasonLabel?: string; pnlPct: number; bigLoss: boolean }[];
+  exits: { account: string; ticker: string; date: string; reason: string; reasonLabel?: string; pnlPct: number; bigLoss: boolean;
+    stopLinePct?: number | null; slipPct?: number | null }[];
   entries: { account: string; ticker: string; date: string; entryPx: number }[];
   upcoming: { date: string; kind: string; text: string }[];
   nextEarnings: { ticker: string; accounts: string[]; date: string | null }[];
   bigLossPct: number;
+  slippage?: WeeklySlippage;
 }
 
 // 2026-11-13: cycleVI 시클리컬 요약(한국 가치투자, 월간·표시 전용). 이전 KV blob엔 없음.

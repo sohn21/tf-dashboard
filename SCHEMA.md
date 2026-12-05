@@ -376,6 +376,8 @@ absent in older KV blobs, card hides.
 `start`/`end`(KST 실행일, nav_history 마지막 5행), `accounts[]`(name·navStart·navEnd·weekPct·monthPct·totalPct·cashPct·nPositions·contrib[ticker·pnl·contribPct]),
 `bench[]`(SPY·QQQ 같은 구간), `exits[]`(account·ticker·date·reason·reasonLabel·pnlPct·bigLoss = pnlPct ≤ bigLossPct(−10)),
 `entries[]`, `upcoming[]`(실적·옵션 만기·휴장, 14일), `nextEarnings[]`. 이전 KV blob엔 없음(옵셔널).
+`exits[].stopLinePct`/`slipPct` + `slippage`(12-05 추가): 손절 청산의 손절선(진입가 대비 %)과 밀림(%p = 손절선 − pnlPct, 양수 = 더 잃음).
+`slippage.accounts[]`(name·n·avgSlip·medSlip·maxSlip·overWarn, 마지막 행 "전체")는 전 기간 누적, `warnPctp`(2), `worst[]` 상위 5건. 손절이 아니면 null.
 
 ## `CandidateRow.extensionPct200sma` (added 2026-12-05)
 
