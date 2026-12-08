@@ -992,6 +992,8 @@ export interface CyclicalReviewRow {
   text: string;
   src?: string | null;
   new?: boolean;
+  value_type?: string | null; // 2026-12-08: 가치 유형(시클리컬·자산·수익·미판정) 묶음 표시
+  group?: string | null;
 }
 
 // 2026-12-04: 종목별 매도 상황표 — 매도 조건(README §14-4)별 현재 위치. 표시 전용.
@@ -1005,6 +1007,8 @@ export interface CyclicalSellStatus {
   code: string;
   name: string;
   type?: string | null;
+  value_type?: string | null; // 2026-12-08
+  group?: string | null;
   overall: "매도 검토" | "주의" | "유지" | string;
   held_shares?: number | null;
   pnl_pct?: number | null;

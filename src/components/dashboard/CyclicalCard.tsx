@@ -86,6 +86,33 @@ const SELL_STATE: Record<string, [string, string]> = {
 };
 const SELL_OVERALL: Record<string, string> = { "매도 검토": "delta-critical", 주의: "delta-warning", 유지: "delta-good" };
 
+// 2026-12-08: 관심 종목을 가치 유형별로 묶어 표시 — 시클리컬(주력) → 자산 → 수익, 미판정은 있을 때만.
+const VALUE_GROUPS = ["시클리컬가치주", "자산가치주", "수익가치주"] as const;
+const VALUE_GROUP_NOTE: Record<string, string> = {
+  시클리컬가치주: "주력 — 사이클 가치투자",
+  자산가치주: "보조 — 순자산·넷넷",
+  수익가치주: "보조 — 이익 대비 저평가",
+  미판정: "유형 판정 전",
+};
+function valueGroups<T extends { group?: string | null }>(items: T[]): [string, T[]][] {
+  if (items.length > 0 && items.every((x) => !x.group)) return [["", items]]; // 12-08 이전 KV(유형 없음)는 묶지 않음
+  const out: [string, T[]][] = [];
+  for (const g of [...VALUE_GROUPS, "미판정"]) {
+    const mine = items.filter((x) => (x.group || "미판정") === g);
+    if (mine.length > 0 || g !== "미판정") out.push([g, mine]);
+  }
+  return out;
+}
+function GroupHead({ g, empty }: { g: string; empty?: string }) {
+  if (!g) return null;
+  return (
+    <>
+      <b>{g}</b> <span className="ink-muted" style={{ fontSize: 10.5 }}>{VALUE_GROUP_NOTE[g]}</span>
+      {empty && <span className="ink-muted" style={{ fontSize: 10.5 }}> · {empty}</span>}
+    </>
+  );
+}
+
 // 2026-12-04: 관심 종목 매도 상황 — 신호가 없어도 매도 조건(README §14-4)별 현재 위치를 항상 표시. 매매 지시 아님.
 export function SellStatus({ review }: { review?: CyclicalReview | null }) {
   const st = review?.status;
@@ -111,7 +138,13 @@ export function SellStatus({ review }: { review?: CyclicalReview | null }) {
             </tr>
           </thead>
           <tbody>
-            {st.map((s) => (
+            {valueGroups(st).map(([g, grp]) => [
+              <tr key={`g-${g}`}>
+                <td colSpan={rules.length + 2} style={{ padding: "8px 6px 3px" }}>
+                  <GroupHead g={g} empty={grp.length === 0 ? "관심 종목 없음" : undefined} />
+                </td>
+              </tr>,
+              ...grp.map((s) => (
               <tr key={s.code} style={{ borderTop: "1px dashed var(--gridline)" }}>
                 <td style={{ padding: "3px 6px", verticalAlign: "top", whiteSpace: "nowrap" }}>
                   <b>{s.name}</b>
@@ -135,7 +168,8 @@ export function SellStatus({ review }: { review?: CyclicalReview | null }) {
                   );
                 })}
               </tr>
-            ))}
+              )),
+            ])}
           </tbody>
         </table>
       </div>
@@ -153,7 +187,18 @@ export function ReviewSignals({ review }: { review?: CyclicalReview | null }) {
         <span className="label-sm ink-muted">({review.asof} · DART 공시·리포트 목표가·업종 지표 · 매매 지시 아님)</span>
       </div>
       {review.rows.length === 0 && <div className="label-sm ink-muted">최근 14일 신호 없음</div>}
-      {review.rows.map((s, i) => (
+      {review.rows.length > 0 &&
+        valueGroups(review.rows).map(([g, grp]) => {
+          const hasWatch = (review.status ?? []).some((x) => (x.group || "미판정") === g);
+          return (
+            <div key={g}>
+              <div className="label-sm" style={{ padding: "8px 0 2px" }}>
+                <GroupHead g={g} />
+              </div>
+              {grp.length === 0 && (
+                <div className="label-sm ink-muted" style={{ paddingLeft: 10 }}>{hasWatch ? "신호 없음" : "관심 종목 없음"}</div>
+              )}
+              {grp.map((s, i) => (
         <div key={i} className="label-sm" style={{ padding: "3px 0", borderBottom: "1px dashed var(--gridline)", lineHeight: 1.5 }}>
           {s.new && <b className="delta-good" style={{ fontSize: 10.5 }}>NEW </b>}
           <b className={LEVEL_CLS[s.level] ?? "ink-muted"}>{s.level}</b> · <b>{s.name}</b>{" "}
@@ -165,7 +210,10 @@ export function ReviewSignals({ review }: { review?: CyclicalReview | null }) {
             </>
           )}
         </div>
-      ))}
+              ))}
+            </div>
+          );
+        })}
     </div>
   );
 }
