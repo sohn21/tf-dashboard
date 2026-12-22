@@ -293,6 +293,10 @@ h1 {
   color: var(--warning);
   font-weight: 600;
 }
+.delta-buy {
+  color: var(--series-1);
+  font-weight: 600;
+}
 
 .donut-grid {
   display: grid;

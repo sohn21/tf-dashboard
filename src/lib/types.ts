@@ -999,7 +999,7 @@ export interface CyclicalReviewRow {
 // 2026-12-04: 종목별 매도 상황표 — 매도 조건(README §14-4)별 현재 위치. 표시 전용.
 export interface CyclicalSellCheck {
   rule: string;
-  state: "hit" | "near" | "ok" | "na" | string;
+  state: "hit" | "near" | "ok" | "na" | "buy" | string;
   text: string;
 }
 
@@ -1009,7 +1009,7 @@ export interface CyclicalSellStatus {
   type?: string | null;
   value_type?: string | null; // 2026-12-08
   group?: string | null;
-  overall: "매도 검토" | "주의" | "유지" | string;
+  overall: "매도 검토" | "매수 검토" | "주의" | "유지" | string;
   held_shares?: number | null;
   pnl_pct?: number | null;
   report_date?: string | null;

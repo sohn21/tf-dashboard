@@ -83,8 +83,14 @@ const SELL_STATE: Record<string, [string, string]> = {
   near: ["근접", "delta-warning"],
   ok: ["평상", "delta-good"],
   na: ["—", "ink-muted"],
+  buy: ["매수 검토", "delta-buy"], // 2026-12-22: 안 산 관찰 종목이 매수 검토가 도달
 };
-const SELL_OVERALL: Record<string, string> = { "매도 검토": "delta-critical", 주의: "delta-warning", 유지: "delta-good" };
+const SELL_OVERALL: Record<string, string> = {
+  "매도 검토": "delta-critical",
+  "매수 검토": "delta-buy",
+  주의: "delta-warning",
+  유지: "delta-good",
+};
 
 // 2026-12-08: 관심 종목을 가치 유형별로 묶어 표시 — 시클리컬(주력) → 자산 → 수익, 미판정은 있을 때만.
 const VALUE_GROUPS = ["시클리컬가치주", "자산가치주", "수익가치주"] as const;
@@ -123,7 +129,7 @@ export function SellStatus({ review }: { review?: CyclicalReview | null }) {
       <div style={{ fontSize: 13, marginBottom: 4 }}>
         <b>관심 종목 매도 상황</b>{" "}
         <span className="label-sm ink-muted">
-          ({review?.asof} · 도달=매도 검토, 근접=주의 · &quot;더 좋은 종목&quot;·&quot;지금 처음 알았다면 살까&quot;는 사람이 판단 · 매매 지시 아님)
+          ({review?.asof} · 도달=매도 검토, 근접=주의, 매수 검토가 도달=매수 검토 · &quot;더 좋은 종목&quot;·&quot;지금 처음 알았다면 살까&quot;는 사람이 판단 · 매매 지시 아님)
         </span>
       </div>
       <div style={{ overflowX: "auto" }}>
@@ -302,8 +308,13 @@ export function SellStatusLine({ review }: { review?: CyclicalReview | null }) {
   const st = review?.status;
   if (!st || st.length === 0) return null;
   const why = (s: CyclicalSellStatus) =>
-    s.checks.filter((c) => c.state === "hit" || c.state === "near").map((c) => c.rule).join("·");
-  const groups: [string, string][] = [["매도 검토", "delta-critical"], ["주의", "delta-warning"], ["유지", "delta-good"]];
+    s.checks.filter((c) => c.state === "hit" || c.state === "near" || c.state === "buy").map((c) => c.rule).join("·");
+  const groups: [string, string][] = [
+    ["매도 검토", "delta-critical"],
+    ["매수 검토", "delta-buy"],
+    ["주의", "delta-warning"],
+    ["유지", "delta-good"],
+  ];
   return (
     <div className="label-sm" style={{ marginBottom: 6 }}>
       <b>관심 종목 매도 상황</b> <span className="ink-muted">({review?.asof})</span>{" "}
