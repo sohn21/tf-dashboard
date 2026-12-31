@@ -76,7 +76,7 @@ function patSub(c: CyclicalCandidate): string {
   return s.join(" · ");
 }
 
-const LEVEL_CLS: Record<string, string> = { "매도 검토": "delta-critical", 주의: "delta-warning", "매수 검토": "delta-good" };
+const LEVEL_CLS: Record<string, string> = { "매도 검토": "delta-critical", "매수 보류·재검토": "delta-critical", 주의: "delta-warning", "매수 검토": "delta-good" };
 
 const SELL_STATE: Record<string, [string, string]> = {
   hit: ["도달", "delta-critical"],
@@ -87,6 +87,7 @@ const SELL_STATE: Record<string, [string, string]> = {
 };
 const SELL_OVERALL: Record<string, string> = {
   "매도 검토": "delta-critical",
+  "매수 보류·재검토": "delta-critical", // 2026-12-31: 연습계좌에 없는 종목의 매도 검토
   "매수 검토": "delta-buy",
   주의: "delta-warning",
   유지: "delta-good",
@@ -129,7 +130,7 @@ export function SellStatus({ review }: { review?: CyclicalReview | null }) {
       <div style={{ fontSize: 13, marginBottom: 4 }}>
         <b>관심 종목 매도 상황</b>{" "}
         <span className="label-sm ink-muted">
-          ({review?.asof} · 도달=매도 검토, 근접=주의, 매수 검토가 도달=매수 검토 · &quot;더 좋은 종목&quot;·&quot;지금 처음 알았다면 살까&quot;는 사람이 판단 · 매매 지시 아님)
+          ({review?.asof} · 도달=매도 검토(연습계좌에 없는 종목은 매수 보류·재검토), 근접=주의, 매수 검토가 도달=매수 검토 · &quot;더 좋은 종목&quot;·&quot;지금 처음 알았다면 살까&quot;는 사람이 판단 · 매매 지시 아님)
         </span>
       </div>
       <div style={{ overflowX: "auto" }}>
@@ -162,14 +163,14 @@ export function SellStatus({ review }: { review?: CyclicalReview | null }) {
                   ) : null}
                 </td>
                 <td style={{ padding: "3px 6px", verticalAlign: "top", whiteSpace: "nowrap" }}>
-                  <b className={SELL_OVERALL[s.overall] ?? "ink-muted"}>{s.overall}</b>
+                  <b className={SELL_OVERALL[s.label ?? s.overall] ?? "ink-muted"}>{s.label ?? s.overall}</b>
                 </td>
                 {s.checks.map((c) => {
                   const [lab, cls] = SELL_STATE[c.state] ?? ["?", "ink-muted"];
                   return (
                     <td key={c.rule} style={{ padding: "3px 6px", verticalAlign: "top" }}>
                       <b className={cls}>{lab}</b>
-                      <div className="ink-muted" style={{ fontSize: 10.5, lineHeight: 1.35 }}>{c.text}</div>
+                      <div className="ink-muted" style={{ fontSize: 10.5, lineHeight: 1.35 }}>{c.plain ?? c.text}</div>
                     </td>
                   );
                 })}
@@ -207,14 +208,15 @@ export function ReviewSignals({ review }: { review?: CyclicalReview | null }) {
               {grp.map((s, i) => (
         <div key={i} className="label-sm" style={{ padding: "3px 0", borderBottom: "1px dashed var(--gridline)", lineHeight: 1.5 }}>
           {s.new && <b className="delta-good" style={{ fontSize: 10.5 }}>NEW </b>}
-          <b className={LEVEL_CLS[s.level] ?? "ink-muted"}>{s.level}</b> · <b>{s.name}</b>{" "}
-          <span className="ink-muted">{s.date ?? ""}</span> {s.kind} — <span className="ink-secondary">{s.text}</span>
+          <b className={LEVEL_CLS[s.label ?? s.level] ?? "ink-muted"}>{s.label ?? s.level}</b> · <b>{s.name}</b>{" "}
+          <span className="ink-muted">{s.date ?? ""}</span> {s.kind} — <span className="ink-secondary">{s.why ?? s.text}</span>
           {s.src && (
             <>
               {" "}
               <a href={s.src} target="_blank" rel="noopener noreferrer">공시</a>
             </>
           )}
+          {s.todo && <div className="ink-muted" style={{ paddingLeft: 10 }}>→ 다음에 확인할 것: {s.todo}</div>}
         </div>
               ))}
             </div>
@@ -311,6 +313,7 @@ export function SellStatusLine({ review }: { review?: CyclicalReview | null }) {
     s.checks.filter((c) => c.state === "hit" || c.state === "near" || c.state === "buy").map((c) => c.rule).join("·");
   const groups: [string, string][] = [
     ["매도 검토", "delta-critical"],
+    ["매수 보류·재검토", "delta-critical"],
     ["매수 검토", "delta-buy"],
     ["주의", "delta-warning"],
     ["유지", "delta-good"],
@@ -319,7 +322,7 @@ export function SellStatusLine({ review }: { review?: CyclicalReview | null }) {
     <div className="label-sm" style={{ marginBottom: 6 }}>
       <b>관심 종목 매도 상황</b> <span className="ink-muted">({review?.asof})</span>{" "}
       {groups.map(([lv, cls], i) => {
-        const xs = st.filter((s) => s.overall === lv);
+        const xs = st.filter((s) => (s.label ?? s.overall) === lv);
         return (
           <span key={lv}>
             {i > 0 && <span className="ink-muted"> · </span>}

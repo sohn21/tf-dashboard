@@ -994,6 +994,9 @@ export interface CyclicalReviewRow {
   new?: boolean;
   value_type?: string | null; // 2026-12-08: 가치 유형(시클리컬·자산·수익·미판정) 묶음 표시
   group?: string | null;
+  label?: string | null; // 2026-12-31: 쉬운 말 — 표시 등급(안 가진 종목은 "매수 보류·재검토")
+  why?: string | null; // 이유
+  todo?: string | null; // 다음에 확인할 것
 }
 
 // 2026-12-04: 종목별 매도 상황표 — 매도 조건(README §14-4)별 현재 위치. 표시 전용.
@@ -1001,6 +1004,7 @@ export interface CyclicalSellCheck {
   rule: string;
   state: "hit" | "near" | "ok" | "na" | "buy" | string;
   text: string;
+  plain?: string | null; // 2026-12-31: 쉬운 말 설명
 }
 
 export interface CyclicalSellStatus {
@@ -1010,6 +1014,7 @@ export interface CyclicalSellStatus {
   value_type?: string | null; // 2026-12-08
   group?: string | null;
   overall: "매도 검토" | "매수 검토" | "주의" | "유지" | string;
+  label?: string | null; // 2026-12-31: 표시용 종합
   held_shares?: number | null;
   pnl_pct?: number | null;
   report_date?: string | null;
