@@ -39,6 +39,7 @@ function CandTable({ rows, note }: { rows: CyclicalCandidate[]; note?: boolean }
                 {note && c.value_type && <div className="label-sm" style={{ marginTop: 2 }}>유형: <b>{c.value_type}</b>{c.type_reason ? ` — ${c.type_reason}` : ""}</div>}
                 {note && <div className="label-sm ink-muted">{c.watch_note} · {c.tier}</div>}
                 {note && c.report_line && <div className="label-sm" style={{ marginTop: 2 }}><b>{c.report_line}</b></div>}
+                {note && c.supply && <div className="label-sm" style={{ marginTop: 2 }}>업계 공급: {c.supply}</div>}
               </td>
               <td className="label-sm">{c.industry}</td>
               <td className="label-sm" style={{ whiteSpace: "normal" }}>

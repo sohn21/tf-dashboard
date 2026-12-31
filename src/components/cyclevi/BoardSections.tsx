@@ -185,7 +185,7 @@ export function CandidatesTabs({ rows }: { rows: CycleviRow[] }) {
                 <td className="label-sm delta-warning" style={{ whiteSpace: "normal", minWidth: 120 }}>{String(r.red_flags ?? "")}</td>
                 <td className={`label-sm ${INS_CLS[String(r.insider_level)] ?? "ink-muted"}`}><b>{String(r.insider_level ?? "—")}</b></td>
                 <td className="label-sm ink-muted" style={{ whiteSpace: "normal", minWidth: 200 }}>{String(r.insider_text ?? "")}</td>
-                <td className="label-sm ink-muted" style={{ whiteSpace: "normal", minWidth: 220 }}>{[r.value_type && r.type_reason ? `유형: ${r.value_type} — ${r.type_reason}` : "", r.report_line, r.watch_note].filter(Boolean).join(" / ")}</td>
+                <td className="label-sm ink-muted" style={{ whiteSpace: "normal", minWidth: 220 }}>{[r.value_type && r.type_reason ? `유형: ${r.value_type} — ${r.type_reason}` : "", r.report_line, r.supply ? `업계 공급: ${r.supply}` : "", r.watch_note].filter(Boolean).join(" / ")}</td>
               </tr>
             ))}
           </tbody>

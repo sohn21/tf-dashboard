@@ -901,6 +901,7 @@ export interface CyclicalCandidate {
   to_sell_start_pct?: number | null;
   value_type?: string | null; // 2026-12-02: 가치주 유형(자산/수익/시클리컬/미판정, 사람이 정함)
   type_reason?: string | null;
+  supply?: string | null; // 2026-12-31: 업계 공급 변화 판정 한 줄(cycleVI watchlist.json, 표시 전용)
   // 2026-12-04: 10년 수익 패턴·레버리지(cycleVI cycle_profile.py), 표시 전용
   pattern?: string | null;
   loss_years_10y?: number | null;
