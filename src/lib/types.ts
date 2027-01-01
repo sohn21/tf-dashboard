@@ -833,6 +833,32 @@ export interface DashboardData {
   liveVsBacktest?: LiveVsBacktest | null;
   cyclical?: Cyclical | null;
   weeklyReview?: WeeklyReview | null;
+  mirae?: Mirae | null;
+}
+
+// 2027-01-02: 한국 우량주 적정 가격(mirae, 표시 전용). 이전 KV blob엔 없음.
+export interface MiraeRow {
+  code: string;
+  name: string;
+  industry: string;
+  grade: string;
+  close: number;
+  lo: number;
+  mid: number;
+  hi: number;
+  ratio: number;
+  verdict: "많이 쌈" | "쌈" | "보통" | "비쌈";
+  roe_base: number;
+  roe_ttm: number;
+  roe_trend: "좋아짐" | "비슷" | "나빠짐";
+  per: number | null;
+  pbr: number | null;
+}
+export interface Mirae {
+  priceDate: string;
+  quarter: string;
+  r: number;
+  rows: MiraeRow[];
 }
 
 // 2026-12-05: 주간 회고(3계좌 주간 손익·종목 기여·청산·진입·다음 일정, 표시 전용). 이전 KV blob엔 없음.

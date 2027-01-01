@@ -372,7 +372,7 @@ absent in older KV blobs, card hides.
 
 ## `weeklyReview` — 주간 회고 (added 2026-12-05, display-only)
 
-`paper_trader/weekly_review.build_weekly_review()` + `reasonLabel`(청산 사유 한글). 브리핑 §22.
+`paper_trader/weekly_review.build_weekly_review()` + `reasonLabel`(청산 사유 한글). 브리핑 §23.
 `start`/`end`(KST 실행일, nav_history 마지막 5행), `accounts[]`(name·navStart·navEnd·weekPct·monthPct·totalPct·cashPct·nPositions·contrib[ticker·pnl·contribPct]),
 `bench[]`(SPY·QQQ 같은 구간), `exits[]`(account·ticker·date·reason·reasonLabel·pnlPct·bigLoss = pnlPct ≤ bigLossPct(−10)),
 `entries[]`, `upcoming[]`(실적·옵션 만기·휴장, 14일), `nextEarnings[]`. 이전 KV blob엔 없음(옵셔널).
@@ -382,3 +382,9 @@ absent in older KV blobs, card hides.
 ## `CandidateRow.extensionPct200sma` (added 2026-12-05)
 
 200일선 대비 이격(%). ≥100 이면 후보표 티커 옆 `2배↑` 과열 경고 배지 — 표시 전용, 게이트·진입과 무관.
+
+## `mirae` — 한국 우량주 적정 가격 (added 2027-01-02, display-only)
+
+`export_public.mirae_summary()` = mirae `data/public.json`. 브리핑 §20. `priceDate`·`quarter`·`r`(요구수익률 %),
+`rows[]`(기준가/주가 `ratio` 내림차순): close·lo(보수)·mid(기준)·hi(낙관)·verdict·roe_base(2년 전 연도)·roe_ttm·roe_trend(±3%p)·per·pbr.
+이전 KV blob엔 없음(옵셔널).

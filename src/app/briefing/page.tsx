@@ -28,6 +28,7 @@ import { LadderCard } from "@/components/dashboard/LadderCard";
 import { RatchetCard } from "@/components/dashboard/RatchetCard";
 import { MomentumJtCard } from "@/components/dashboard/MomentumJtCard";
 import { TermButton } from "@/components/briefing/TermTrigger";
+import { MiraeCard } from "@/components/briefing/MiraeCard";
 import { WeeklyReviewCard } from "@/components/dashboard/WeeklyReviewCard";
 
 // 친구쪽 전략실 브리핑 룩앤필을 우리 데이터로 재구현한 공개 리포트 라우트.
@@ -246,8 +247,14 @@ export default async function Briefing() {
       </div>
       <StockEasyUsCard us={data.stockeasy?.us} />
 
-      <div className="shead" style={{ marginTop: 36, borderTop: "1px dashed var(--border)", paddingTop: 20 }}>
+      <div className="shead" style={{ marginTop: 28 }}>
         <span className="snum">20</span>
+        <h2 className="stitle">mirae (한국 우량주 적정 가격)</h2>
+      </div>
+      <MiraeCard data={data.mirae} />
+
+      <div className="shead" style={{ marginTop: 36, borderTop: "1px dashed var(--border)", paddingTop: 20 }}>
+        <span className="snum">21</span>
         <h2 className="stitle">보호 룰 (BE · LOCK · 8주룰)</h2>
         <TermButton termKey="protection" />
       </div>
@@ -260,13 +267,13 @@ export default async function Briefing() {
       </div>
 
       <div className="shead" style={{ marginTop: 36, borderTop: "1px dashed var(--border)", paddingTop: 20 }}>
-        <span className="snum">21</span>
+        <span className="snum">22</span>
         <h2 className="stitle">전체 경기 국면 (한국)</h2>
       </div>
       <CyclicalMacroCard data={data.cyclical} />
 
       <div className="shead" style={{ marginTop: 36, borderTop: "1px dashed var(--border)", paddingTop: 20 }}>
-        <span className="snum">22</span>
+        <span className="snum">23</span>
         <h2 className="stitle">주간 회고</h2>
       </div>
       <WeeklyReviewCard data={data.weeklyReview} />

@@ -2,7 +2,7 @@ import { Card } from "./Card";
 import type { WeeklyReview } from "@/lib/types";
 
 // 2026-12-05: 주간 회고(『투자 말고 트레이딩』 주간 회의 양식, 표시 전용). 계산은 tf_project
-// paper_trader/weekly_review.build_weekly_review() — 로컬 브리핑 §22 와 같은 dict.
+// paper_trader/weekly_review.build_weekly_review() — 로컬 브리핑 §23 와 같은 dict.
 function Pct({ v, bold, digits = 2 }: { v: number | null; bold?: boolean; digits?: number }) {
   if (v === null || v === undefined) {
     return <td className="tabular ink-muted" style={{ textAlign: "right" }}>—</td>;
