@@ -859,6 +859,21 @@ export interface Mirae {
   quarter: string;
   r: number;
   rows: MiraeRow[];
+  paper?: MiraePaper | null;
+}
+// 가상 계좌(규칙 매매, 월 1회). 규칙은 mirae scripts/paper.py.
+export interface MiraePaper {
+  date: string;
+  start: string;
+  startCash: number;
+  nav: number;
+  cashPct: number;
+  retPct: number;
+  kospiPct: number;
+  mddPct: number;
+  lastRebalance: string | null;
+  holdings: { code: string; name: string; shares: number; avg: number; close: number; weightPct: number; pnlPct: number }[];
+  trades: { date: string; name: string; side: "BUY" | "SELL"; reason: string; shares: number; price: number }[];
 }
 
 // 2026-12-05: 주간 회고(3계좌 주간 손익·종목 기여·청산·진입·다음 일정, 표시 전용). 이전 KV blob엔 없음.

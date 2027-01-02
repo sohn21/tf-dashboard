@@ -1,5 +1,5 @@
 import { Card } from "@/components/dashboard/Card";
-import type { Mirae } from "@/lib/types";
+import type { Mirae, MiraePaper } from "@/lib/types";
 
 // 2027-01-02: 한국 우량주 적정 가격 — 표시 전용. 계산은 mirae scripts/fair_value.py,
 // 내보내기는 tf_project export_public.mirae_summary(). 로컬 브리핑 §20 과 같은 데이터.
@@ -7,6 +7,58 @@ const won = (v: number) => Math.round(v).toLocaleString();
 const VERDICT: Record<string, string> = { "많이 쌈": "delta-good", 쌈: "delta-good", 비쌈: "delta-critical" };
 const TREND: Record<string, [string, string]> = { 좋아짐: ["▲", "delta-good"], 나빠짐: ["▼", "delta-critical"] };
 const right = { textAlign: "right" as const };
+
+const sign = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
+const tone = (v: number) => (v > 0 ? "delta-good" : v < 0 ? "delta-critical" : "");
+
+function Paper({ p }: { p: MiraePaper }) {
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div>
+        <b>가상 계좌</b> ₩{won(p.nav)} <b className={tone(p.retPct)}>{sign(p.retPct)}</b> · 코스피 {sign(p.kospiPct)} · 최대 낙폭{" "}
+        {p.mddPct.toFixed(2)}% · 현금 {p.cashPct.toFixed(1)}%
+      </div>
+      <div className="label-sm ink-muted" style={{ margin: "2px 0 8px" }}>
+        {p.start} 시작 ₩{won(p.startCash)} · 평가 {p.date} · 매달 첫 거래일 종가에만 매매
+      </div>
+      {p.holdings.length === 0 ? (
+        <p className="ink-muted">아직 산 회사 없음</p>
+      ) : (
+        <div style={{ overflowX: "auto" }}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>보유</th>
+                <th style={right}>주식 수</th>
+                <th style={right}>평균 매입가</th>
+                <th style={right}>주가</th>
+                <th style={right}>비중</th>
+                <th style={right}>손익</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.holdings.map((h) => (
+                <tr key={h.code}>
+                  <td><b>{h.name}</b></td>
+                  <td className="tabular" style={right}>{won(h.shares)}</td>
+                  <td className="tabular" style={right}>{won(h.avg)}</td>
+                  <td className="tabular" style={right}>{won(h.close)}</td>
+                  <td className="tabular" style={right}>{h.weightPct.toFixed(1)}%</td>
+                  <td className={`tabular ${tone(h.pnlPct)}`} style={right}>{sign(h.pnlPct)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {p.trades.slice(0, 5).map((t, i) => (
+        <div key={i} className="label-sm" style={{ marginTop: 4 }}>
+          {t.date} {t.side === "BUY" ? "매수" : "매도"} <b>{t.name}</b> {won(t.shares)}주 @ {won(t.price)} — {t.reason}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function MiraeCard({ data }: { data?: Mirae | null }) {
   if (!data || data.rows.length === 0) return <p className="ink-muted">데이터 없음</p>;
@@ -60,6 +112,7 @@ export function MiraeCard({ data }: { data?: Mirae | null }) {
           </tbody>
         </table>
       </div>
+      {data.paper && <Paper p={data.paper} />}
     </Card>
   );
 }
