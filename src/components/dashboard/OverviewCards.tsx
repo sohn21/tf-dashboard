@@ -32,7 +32,7 @@ export function OverviewCards({ rows, title }: { rows: OverviewCardRow[]; title?
             ["연매출", fmtCap(ov.totalRevenue)],
             ["매출총이익률", fmtPctAlready(ov.grossMarginsPct)],
             ["잉여현금흐름", fmtCap(ov.freeCashflow)],
-            ["Comp Rating", fmtRatio(ov.compRating)],
+            ["실적 점수(자체)", fmtRatio(ov.compRating)],
           ];
           const meta = [r.sector, r.industry].filter(Boolean).join(" · ");
           return (
