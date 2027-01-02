@@ -14,8 +14,42 @@ const tone = (v: number) => (v > 0 ? "delta-good" : v < 0 ? "delta-critical" : "
 function Paper({ p }: { p: MiraePaper }) {
   return (
     <div style={{ marginTop: 16 }}>
+      {p.compare && p.compare.length > 0 && (
+        <div style={{ marginBottom: 16 }}>
+          <b>가상 계좌 비교</b>{" "}
+          <span className="label-sm ink-muted">A 싸고 수익성이 나빠지지 않은 회사만 · B 전부, 쌀수록 많이 · C 전부 똑같이</span>
+          <div style={{ overflowX: "auto", marginTop: 6 }}>
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>계좌</th>
+                  <th style={right}>평가액</th>
+                  <th style={right}>수익률</th>
+                  <th style={right}>코스피 대비</th>
+                  <th style={right}>최대 낙폭</th>
+                  <th style={right}>현금</th>
+                  <th style={right}>종목</th>
+                </tr>
+              </thead>
+              <tbody>
+                {p.compare.map((c) => (
+                  <tr key={c.key}>
+                    <td><b>{c.label}</b></td>
+                    <td className="tabular" style={right}>₩{won(c.nav)}</td>
+                    <td className={`tabular ${tone(c.retPct)}`} style={right}><b>{sign(c.retPct)}</b></td>
+                    <td className="tabular" style={right}>{sign(c.retPct - p.kospiPct)}p</td>
+                    <td className="tabular" style={right}>{c.mddPct.toFixed(2)}%</td>
+                    <td className="tabular" style={right}>{c.cashPct.toFixed(0)}%</td>
+                    <td className="tabular" style={right}>{c.n}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       <div>
-        <b>가상 계좌</b> ₩{won(p.nav)} <b className={tone(p.retPct)}>{sign(p.retPct)}</b> · 코스피 {sign(p.kospiPct)} · 최대 낙폭{" "}
+        <b>A 엄격형 계좌</b> ₩{won(p.nav)} <b className={tone(p.retPct)}>{sign(p.retPct)}</b> · 코스피 {sign(p.kospiPct)} · 최대 낙폭{" "}
         {p.mddPct.toFixed(2)}% · 현금 {p.cashPct.toFixed(1)}%
       </div>
       <div className="label-sm ink-muted" style={{ margin: "2px 0 8px" }}>

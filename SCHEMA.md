@@ -389,3 +389,4 @@ absent in older KV blobs, card hides.
 `rows[]`(기준가/주가 `ratio` 내림차순): close·lo(보수)·mid(기준)·hi(낙관)·verdict·roe_base(2년 전 연도)·roe_ttm·roe_trend(±3%p)·per·pbr.
 이전 KV blob엔 없음(옵셔널).
 `paper`(옵셔널) = 가상 계좌 요약(mirae `paper/summary.json`): NAV·수익률·코스피·MDD·현금 %, `holdings[]`, `trades[]`(최근 10건, 최신 먼저).
+`paper.compare[]`(옵셔널) = A 엄격형·B 가치가중형·C 똑같이 담기 비교(key·label·n·nav·retPct·mddPct·cashPct). `paper` 본문은 A.

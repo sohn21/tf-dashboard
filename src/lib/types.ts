@@ -872,6 +872,8 @@ export interface MiraePaper {
   kospiPct: number;
   mddPct: number;
   lastRebalance: string | null;
+  // A 엄격형 · B 가치가중형 · C 똑같이 담기 비교(2027-01-02)
+  compare?: { key: string; label: string; n: number; nav: number; retPct: number; mddPct: number; cashPct: number }[];
   holdings: { code: string; name: string; shares: number; avg: number; close: number; weightPct: number; pnlPct: number }[];
   trades: { date: string; name: string; side: "BUY" | "SELL"; reason: string; shares: number; price: number }[];
 }
